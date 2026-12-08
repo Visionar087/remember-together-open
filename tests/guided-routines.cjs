@@ -1,0 +1,35 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const html=fs.readFileSync(__dirname+'/../public/index.html','utf8'),script=fs.readFileSync(__dirname+'/../public/app.js','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length,'duplicate DOM ids');
+function mock(tag='div'){return {tagName:tag,children:[],dataset:{},value:'',textContent:'',checked:false,hidden:false,open:false,disabled:false,events:{},attrs:{},addEventListener(k,f){this.events[k]=f},append(...v){for(const el of v){if(el.parent)el.parent.children=el.parent.children.filter(x=>x!==el);el.parent=this;this.children.push(el)}},replaceChildren(...v){this.children=[];this.append(...v)},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},scrollIntoView(){},focus(){},showModal(){this.open=true},close(){this.open=false;this.events.close?.()},reset(){}}}
+const nodes=Object.fromEntries(ids.map(id=>[id,Object.assign(mock(),{id})]));
+const local=new Map(),ctx=vm.createContext({window:{RT_CONFIG:{url:'',key:''},addEventListener(){}},document:{getElementById:id=>nodes[id]??null,createElement:mock,querySelectorAll(){return []},addEventListener(){}},localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)},navigator:{onLine:true},crypto:{randomUUID:crypto.randomUUID},setInterval(){},setTimeout(){},console,Date,URL,URLSearchParams,Math,confirm:()=>true});
+vm.runInContext(script,ctx);const run=code=>vm.runInContext(code,ctx);
+
+run("session={user:{id:'one'}};profile={name:'Synthetic'};state={notes:[],queue:[],conflicts:[],acks:[],videos:[]};api=async()=>[];sync=async()=>{};rtBoot()");
+const key='rt-community-preview-v1:guided-routines:one',saved=()=>JSON.parse(local.get(key));
+assert.equal(nodes.rtRoutineHome.hidden,true);
+nodes.rtRoutineMore.onclick();nodes.rtRoutineSample.onclick();nodes.rtRoutineSave.onclick();
+assert.equal(saved().items[0].steps.length,4);assert.equal(nodes.rtRoutineProgress.textContent,'Step 1 of 4 · 0 marked done');
+nodes.rtRoutineNext.onclick();assert.equal(saved().items[0].done,1);assert.equal(saved().items[0].cursor,1);
+nodes.rtRoutineBack.onclick();assert.equal(saved().items[0].done,1);assert.equal(saved().items[0].cursor,0);
+nodes.rtRoutineNext.onclick();nodes.rtRoutinePause.onclick();nodes.rtRoutineClose.onclick();
+run("rtBoot()");nodes.rtRoutineMore.onclick();nodes.rtRoutineList.children[0].children[2].events.click();
+assert.equal(nodes.rtRoutineProgress.textContent,'Step 2 of 4 · 1 marked done');
+run("localStorage.setItem=()=>{throw Error('storage')}");
+nodes.rtRoutineNext.onclick();assert.equal(saved().items[0].done,1);assert.match(nodes.rtRoutineStatus.textContent,/Could not save/);
+ctx.localStorage.setItem=(k,v)=>local.set(k,v);
+nodes.rtRoutineNext.onclick();nodes.rtRoutineNext.onclick();nodes.rtRoutineNext.onclick();
+assert.equal(saved().items[0].done,4);assert.equal(nodes.rtRoutineNext.disabled,true);
+nodes.rtRoutineRestart.onclick();assert.equal(saved().items[0].done,0);
+nodes.rtRoutineNext.onclick();nodes.rtRoutinePause.onclick();nodes.rtRoutineList.children[0].children[3].events.click();
+nodes.rtRoutineSteps.value='One\nTwo';nodes.rtRoutineSave.onclick();assert.equal(saved().items[0].done,0);
+nodes.rtRoutineHomePref.checked=true;nodes.rtRoutineHomePref.onchange();assert.equal(nodes.rtRoutineHome.hidden,false);
+run("epoch++;rtClear();session={user:{id:'two'}};rtBoot()");
+assert.equal(nodes.rtRoutineHome.hidden,true);assert.equal(nodes.rtRoutineTitle.textContent,'');
+nodes.rtRoutineMore.onclick();assert.match(nodes.rtRoutineList.children[0].textContent,/No routines/);
+run("epoch++;rtClear();session={user:{id:'one'}};rtBoot()");
+nodes.rtRoutineMore.onclick();nodes.rtRoutineList.children[0].children[3].events.click();nodes.rtRoutineRemove.onclick();
+assert.equal(saved().items.length,0);
+assert.equal(run("rtRoutineNormalize({items:[{id:'bad',title:'',steps:[]}]}).items.length"),0);
+console.log('PASS guided routines: setup, saved progress, review and restart, storage failure, editing, private account isolation, removal and invalid input');

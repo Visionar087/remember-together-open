@@ -1,0 +1,37 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const html=fs.readFileSync(__dirname+'/../public/index.html','utf8'),script=fs.readFileSync(__dirname+'/../public/app.js','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length,'duplicate DOM ids');
+function mock(tag='div'){return {tagName:tag,children:[],dataset:{},value:'',textContent:'',checked:false,hidden:false,open:false,disabled:false,events:{},attrs:{},addEventListener(k,f){this.events[k]=f},append(...v){for(const el of v){if(el.parent)el.parent.children=el.parent.children.filter(x=>x!==el);el.parent=this;this.children.push(el)}},replaceChildren(...v){this.children=[];this.append(...v)},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},scrollIntoView(){},focus(){},showModal(){this.open=true},close(){this.open=false;this.events.close?.()},reset(){}}}
+const nodes=Object.fromEntries(ids.map(id=>[id,Object.assign(mock(),{id})]));
+const local=new Map(),ctx=vm.createContext({window:{RT_CONFIG:{url:'',key:''},addEventListener(){}},document:{getElementById:id=>nodes[id]??null,createElement:mock,querySelectorAll(){return []},addEventListener(){}},localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)},navigator:{onLine:true},crypto:{randomUUID:crypto.randomUUID},setInterval(){},setTimeout(){},console,Date,URL,URLSearchParams,Math,confirm:()=>true});
+vm.runInContext(script,ctx);
+const run=code=>vm.runInContext(code,ctx);
+(async()=>{
+ assert.equal(nodes.app.hidden,false);
+ assert.match(nodes.who.textContent,/Community preview/);
+ assert.equal(nodes.push.disabled,true);
+ assert.equal(nodes.videoFile.disabled,true);
+ assert.equal(run("configured"),false);
+ assert.equal(run("state.notes.length"),5);
+ assert.equal(run("state.notes.every(r=>[DEMO_USER,DEMO_PARTNER].includes(r.owner_id))"),true);
+ await assert.rejects(run("raw('/unavailable')"),/Network disabled/);
+ await assert.rejects(run("api('unknown-table')"),/unavailable/);
+ run("enqueue({id:'test-note',owner_id:DEMO_USER,body:'Fictional test note',visibility:'private',audience:'Sample user',category:'Memory',created_at:new Date().toISOString(),deleted:false},0)");
+ await run("sync()");
+ assert.equal(run("state.queue.length"),0);
+ run("demoBoot()");
+ assert.equal(run("state.notes.some(r=>r.id==='test-note'&&r.body==='Fictional test note')"),true);
+ const params={p_id:'test-journal',p_op:'op1',p_base:0,p_data:{body:'Fictional journal test',visibility:'private',occurred_at:new Date().toISOString()}};
+ ctx.args=params;
+ assert.equal((await run("api('rpc/rt_journal_save',{method:'POST',body:args})")).status,'ok');
+ const journal=await run("api('rt_journal_entries?id=eq.test-journal')");
+ assert.equal(journal.length,1);
+ assert.equal(journal[0].body,'Fictional journal test');
+ assert.equal((await run("api('rpc/rt_journal_save',{method:'POST',body:args})")).revision,1);
+ assert.ok(html.includes("connect-src 'none'"));
+ assert.ok(html.includes("form-action 'none'"));
+ assert.ok(html.includes("Sharing is")||html.includes("Shared labels are simulated"));
+ assert.ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket\s*\(|sendBeacon\s*\(/.test(script));
+ assert.ok(!/sb_(publishable|secret)_|supabase\.co|netlify\.app|-----BEGIN [A-Z ]+ PRIVATE KEY-----/.test(html+script));
+ console.log('PASS: clean sample boot, fictional IDs, local retention, journal adapter and idempotence, disabled network and push/video controls.');
+})().catch(err=>{console.error(err);process.exitCode=1});

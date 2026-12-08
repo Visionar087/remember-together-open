@@ -1,2 +1,35 @@
-# remember-together-open
-A noncommercial, accessibility-focused memory assistant designed to support independence, everyday organization, and meaningful connection.
+# Remember Together
+**A noncommercial, accessibility-focused memory assistant.**
+
+Remember Together aims to reduce the cognitive burden of everyday life for people with memory difficulties, including acquired brain injuries. It should adapt to people, rather than ask people to adapt to it. The goal is to support independence and meaningful human connection, not to replace either.
+
+## Community preview (early alpha)
+
+This repository is a clean, self-contained starting point for open collaboration. It contains fictional example entries and a browser-local simulation of features from the application. It is **not** the private production service.
+
+Try quick capture, memory search, daily journal, reminders, customizable appearance, Simplified Mode, guided routines, and other everyday-support tools. The interface is intentionally adult-oriented and avoids streaks, rankings, pressure, and memory testing.
+
+**Important limitations:** Sharing is simulated; no other person receives data. There are no real accounts, cloud sync, cloud video uploads, or delivered push notifications. The preview stores changes in the current browser without encryption or automatic backup. Clearing site data or using a different browser can remove access to them. Do not put sensitive information in this preview or depend on it for important tasks. It is not a medical device or a substitute for clinical care.
+
+## Run locally (no database or paid services)
+
+1. Download or clone this repository.
+2. Run `python3 -m http.server 8000 --directory public` from the repository directory.
+3. Open http://localhost:8000 in your browser. Try the fictional records, then create a practice entry.
+4. Stop the server with Ctrl+C.
+
+Node.js 20+ is sufficient for the automated checks: run `npm test`. There are no npm dependencies. No credentials or environment variables are required.
+
+## Contribute
+
+We welcome accessibility testing, feedback and fixes. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Please use only fictional examples in issues, screenshots, tests and pull requests. Report security/privacy issues privately using GitHub's private vulnerability-reporting feature if available; see [SECURITY.md](SECURITY.md).
+
+The next milestones are improved mobile and assistive-technology testing, better recovery/export safeguards, and a separately designed multi-user backend with verified consent and access isolation. Real shared spaces and accounts will not be enabled until those safeguards are tested.
+
+## Hosting
+
+The preview can be hosted on static hosting without a database, serverless functions or scheduled jobs. The Netlify configuration publishes only `public/`. The app includes a visible link to [Netlify](https://www.netlify.com/). No public hosting deployment is included in this release.
+
+## License
+
+MIT. The project itself is noncommercial; the MIT license permits reuse under its terms, including commercial reuse.
