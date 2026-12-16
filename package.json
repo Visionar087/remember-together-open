@@ -1,9 +1,11 @@
 {
   "name": "remember-together-community",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "private": true,
   "license": "MIT",
+  "engines": { "node": ">=20" },
   "scripts": {
+    "start": "node scripts/serve.cjs",
     "test": "node --check public/app.js && node --test tests/*.cjs"
   }
 }
