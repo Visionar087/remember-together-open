@@ -28,6 +28,8 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(journal.length,1);
  assert.equal(journal[0].body,'Fictional journal test');
  assert.equal((await run("api('rpc/rt_journal_save',{method:'POST',body:args})")).revision,1);
+ assert.doesNotMatch(html, /type=["']password["']/i);
+ assert.match(html, /<a href="https:\/\/www\.netlify\.com\/"[^>]*>This site is powered by Netlify<\/a>/);
  assert.ok(html.includes("connect-src 'none'"));
  assert.ok(html.includes("form-action 'none'"));
  assert.ok(html.includes("Sharing is")||html.includes("Shared labels are simulated"));

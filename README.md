@@ -14,21 +14,21 @@ Try quick capture, memory search, daily journal, reminders, customizable appeara
 ## Run locally (no database or paid services)
 
 1. Download or clone this repository.
-2. Run `python3 -m http.server 8000 --directory public` from the repository directory.
-3. Open http://localhost:8000 in your browser. Try the fictional records, then create a practice entry.
+2. With Node.js 20 or newer, run `npm start` from the repository directory. No `npm install` is needed.
+3. Open http://127.0.0.1:8000 in your browser. Try the fictional records, then create a practice entry.
 4. Stop the server with Ctrl+C.
 
 Node.js 20+ is sufficient for the automated checks: run `npm test`. There are no npm dependencies. No credentials or environment variables are required.
 
 ## Contribute
 
-We welcome accessibility testing, feedback and fixes. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Please use only fictional examples in issues, screenshots, tests and pull requests. Report security/privacy issues privately using GitHub's private vulnerability-reporting feature if available; see [SECURITY.md](SECURITY.md).
+We welcome accessibility testing, feedback and fixes. Start with the [source map and developer guide](docs/DEVELOPMENT.md). Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Please use only fictional examples in issues, screenshots, tests and pull requests. Report security/privacy issues privately using GitHub's private vulnerability-reporting feature if available; see [SECURITY.md](SECURITY.md).
 
 The next milestones are improved mobile and assistive-technology testing, better recovery/export safeguards, and a separately designed multi-user backend with verified consent and access isolation. Real shared spaces and accounts will not be enabled until those safeguards are tested.
 
 ## Hosting
 
-The preview can be hosted on static hosting without a database, serverless functions or scheduled jobs. The Netlify configuration publishes only `public/`. The app includes a visible link to [Netlify](https://www.netlify.com/). No public hosting deployment is included in this release.
+The preview can be hosted on static hosting without a database, serverless functions or scheduled jobs. The Netlify configuration publishes only `public/`. The app includes the visible attribution [This site is powered by Netlify](https://www.netlify.com/). Follow the [hosting checklist](docs/DEVELOPMENT.md#host-a-preview) to publish a separate community preview.
 
 ## License
 
