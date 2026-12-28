@@ -3,13 +3,17 @@
 
 Remember Together aims to reduce the cognitive burden of everyday life for people with memory difficulties, including acquired brain injuries. It should adapt to people, rather than ask people to adapt to it. The goal is to support independence and meaningful human connection, not to replace either.
 
-## Community preview (early alpha)
+## Community preview (beta candidate)
 
 This repository is a clean, self-contained starting point for open collaboration. It contains fictional example entries and a browser-local simulation of features from the application. It is **not** the private production service.
 
 Try quick capture, memory search, daily journal, reminders, customizable appearance, Simplified Mode, guided routines, and other everyday-support tools. The interface is intentionally adult-oriented and avoids streaks, rankings, pressure, and memory testing.
 
 **Important limitations:** Sharing is simulated; no other person receives data. There are no real accounts, cloud sync, cloud video uploads, or delivered push notifications. The preview stores changes in the current browser without encryption or automatic backup. Clearing site data or using a different browser can remove access to them. Do not put sensitive information in this preview or depend on it for important tasks. It is not a medical device or a substitute for clinical care.
+
+## Try the candidate
+
+Use the [beta testing guide](public/beta-testing.html) and share a fictional-data-only observation through GitHub Issues. See the [beta release gate](docs/BETA_RELEASE.md) for what remains to be verified. This candidate is not a finished beta release.
 
 ## Run locally (no database or paid services)
 
