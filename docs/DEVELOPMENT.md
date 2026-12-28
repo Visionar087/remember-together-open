@@ -33,7 +33,7 @@ instance or loosen its network restrictions to support a feature.
 
 ## Before opening a pull request
 
-- Run `npm test`. GitHub checks run on Node 22 and 24; they never deploy the site.
+- Run `npm test`. GitHub checks run on Node 22 and 24; they do not deploy the site themselves. Netlify independently builds and publishes the community site from main.
 - From a fresh browser, verify that the preview opens with sample data and
   without asking for credentials. Create a fictional memory, reload, and find it
   again. Clear this origin's site data only when you are done with practice data.
@@ -46,8 +46,7 @@ instance or loosen its network restrictions to support a feature.
 
 ## Host a preview
 
-Publish only `public/` on a separate static site. On Netlify, leave Build
-command blank and use `public` as the Publish directory. For a manual upload,
+Publish only `public/` on a separate static site. On Netlify, use `npm test` as the Build command and `public` as the Publish directory; both are specified in `netlify.toml`. For a manual upload,
 upload the contents as a single site with `index.html` at the root.
 Do not add secrets, functions, scheduled jobs, or real user data. Open the
 resulting URL signed out, test the workflow above, and check the linked Netlify
